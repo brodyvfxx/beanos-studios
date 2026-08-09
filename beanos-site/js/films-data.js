@@ -228,7 +228,6 @@ const FILMS = [
   {
     id: "risk",
     order: 15,
-    featured: true,
     title: "Risk",
     videoId: "2CuKnHK_Zog",
     tags: ["competition", "epic", "absurd"],
@@ -240,6 +239,25 @@ const FILMS = [
       ["Hoodsen Fountain", "Modern Day Boy, Boy in Grey"],
       ["Norah Johncocks", "Pirate/Boy in White"],
       ["Colin Wood", "Neandrathal/Boy in purple"]
+    ]
+  },
+  {
+    id: "the-odyssey",
+    order: 16,
+    featured: true,
+    title: "The Odyssey",
+    videoId: "OkxVPJDjvH4",
+    tags: ["parody", "epic", "absurd"],
+    description: "After ten years fighting in the Trojan War, Odysseus just wants to get home. Unfortunately, gods, monsters, and a very persistent group of suitors have other plans. What should be a quick trip back to Ithaca turns into a decade-long detour full of cyclopes, sirens, and questionable decisions — and back home, his wife Penelope and son Telemachus are left waiting, fending off men who'd very much like Odysseus to just not come back.",
+    cast: [
+      ["Tricky Leyasu", "Antinous, Dikicus"],
+      ["Noran Keefer", "Odysseus Crew Member"],
+      ["Jorey Tree", "Odysseus"],
+      ["Hoodsen Fountain", "Telemachus"],
+      ["Ken Taco", "Penelope, Athena"],
+      ["TeeJay Part", "Eurymachus, Agamemnon, Eurylochus"],
+      ["Norah Johncocks", "Mentor"],
+      ["Colin Wood", "Eumaeus, Cyclops"]
     ]
   }
 ];

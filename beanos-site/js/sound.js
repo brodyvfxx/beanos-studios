@@ -40,6 +40,9 @@
   window.playClickSound = function () {
     tone({ freq: 560, duration: 0.07, type: "triangle", volume: 0.07, glideTo: 320 });
   };
+  window.playSpinSound = function () {
+    tone({ freq: 260, duration: 0.32, type: "sine", volume: 0.07, glideTo: 780 });
+  };
 
   function refreshToggleButtons() {
     document.querySelectorAll("[data-sound-toggle]").forEach((btn) => {

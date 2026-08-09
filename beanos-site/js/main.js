@@ -581,7 +581,8 @@ const QUIZ_CATEGORIES = {
   "survival-competition": { label: "Survival Competition", filmIds: ["starvation-games", "bolan-supreme", "risk"] },
   "somethings-off": { label: "Something's Off", filmIds: ["the-experiment", "water-bottle-kicker"] },
   "family-chaos": { label: "Family Chaos", filmIds: ["earthcake-debbie", "health-project"] },
-  "offbeat-heartfelt": { label: "Offbeat & Heartfelt", filmIds: ["fixation", "tales-of-a-tender"] }
+  "offbeat-heartfelt": { label: "Offbeat & Heartfelt", filmIds: ["fixation", "tales-of-a-tender"] },
+  "mythic-quest": { label: "Mythic Quest", filmIds: ["the-odyssey"] }
 };
 
 const QUIZ_QUESTIONS = [
@@ -594,7 +595,8 @@ const QUIZ_QUESTIONS = [
       { label: "An arena where only one person wins", cat: "survival-competition" },
       { label: "A simulation where something's not right", cat: "somethings-off" },
       { label: "A house that's gone completely off the rails", cat: "family-chaos" },
-      { label: "A quiet bar with a strange story to tell", cat: "offbeat-heartfelt" }
+      { label: "A quiet bar with a strange story to tell", cat: "offbeat-heartfelt" },
+      { label: "A decade-long trip home from a war", cat: "mythic-quest" }
     ]
   },
   {
@@ -606,7 +608,8 @@ const QUIZ_QUESTIONS = [
       { label: "Competitive and cutthroat", cat: "survival-competition" },
       { label: "Unsettling, in a funny way", cat: "somethings-off" },
       { label: "Wholesome chaos", cat: "family-chaos" },
-      { label: "Sweet, with a twist", cat: "offbeat-heartfelt" }
+      { label: "Sweet, with a twist", cat: "offbeat-heartfelt" },
+      { label: "Epic, mythic, gods-are-involved", cat: "mythic-quest" }
     ]
   },
   {
@@ -618,7 +621,8 @@ const QUIZ_QUESTIONS = [
       { label: "Someone getting way too competitive", cat: "survival-competition" },
       { label: "Something creepy, played for laughs", cat: "somethings-off" },
       { label: "Family members losing it", cat: "family-chaos" },
-      { label: "A wish that backfires", cat: "offbeat-heartfelt" }
+      { label: "A wish that backfires", cat: "offbeat-heartfelt" },
+      { label: "Ancient heroes making terrible decisions", cat: "mythic-quest" }
     ]
   }
 ];
