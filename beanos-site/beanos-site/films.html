@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Films — Beanos Studios</title>
+<meta name="description" content="Watch every Beanos Studios short film right here, in full quality, without leaving the site.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="Beanos Studios logo">
+      <span>BEANOS <em>STUDIOS</em></span>
+    </a>
+    <button class="nav-toggle">MENU</button>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="films.html" class="active">Films</a>
+      <a href="cast.html">Meet the Cast</a>
+      <a href="suggestions.html">Suggestions</a>
+      <a href="contact.html">Inquiries &amp; Issues</a>
+      <button class="sound-toggle" data-sound-toggle aria-label="Mute sounds">🔊</button>
+    </div>
+  </div>
+</nav>
+
+<section class="hero-banner" id="hero-banner" style="display:none;">
+  <div class="hero-banner-bg" id="hero-banner-bg"></div>
+  <div class="hero-banner-fade"></div>
+  <div class="wrap hero-banner-content">
+    <p class="eyebrow" id="hb-eyebrow">Featured</p>
+    <h2 id="hb-title"></h2>
+    <p class="tape-tags" id="hb-tags"></p>
+    <p class="hero-banner-desc" id="hb-desc"></p>
+    <div class="hero-ctas">
+      <button class="btn btn-primary" id="hb-play">▶ Play</button>
+      <button class="btn btn-outline" id="hb-info">More Info</button>
+    </div>
+    <div class="hero-banner-dots" id="hb-dots"></div>
+  </div>
+</section>
+
+<section style="padding-top:20px;">
+  <div class="wrap">
+    <p class="eyebrow">The full shelf</p>
+    <h1 style="margin:8px 0 6px;">Films</h1>
+    <p style="color:var(--text-dim); max-width:60ch; margin-bottom:34px;">Every Beanos Studios short, straight from our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener" style="color:var(--green);">YouTube channel</a>. Click a tape to see the cast and description, then hit play to watch right here.</p>
+
+    <div class="quiz-cta">
+      <div>
+        <h3>Don't know what to watch?</h3>
+        <p>Answer three questions and we'll pick one for you — or just leave it to chance.</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" id="quiz-btn">Take the quiz</button>
+        <button class="btn btn-outline" id="surprise-btn">🎲 Surprise me</button>
+      </div>
+    </div>
+
+    <div class="sort-row">
+      <label for="sort-select" style="margin:0;">Sort by</label>
+      <select id="sort-select">
+        <option value="newest">Newest first</option>
+        <option value="oldest">Oldest first</option>
+        <option value="rating-desc">Highest rated</option>
+        <option value="rating-asc">Lowest rated</option>
+        <option value="alpha">A–Z</option>
+      </select>
+    </div>
+
+    <div class="film-grid" id="all-film-grid"></div>
+
+    <div class="quiz-cta" style="margin-top:40px;">
+      <div>
+        <h3>Not seeing anything you're interested in?</h3>
+        <p>Make a suggestion for a film we should make — we actually read these.</p>
+      </div>
+      <a class="btn btn-primary" href="suggestions.html">Make a suggestion</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Beanos Studios</span>
+    <span>Every film lives on our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a></span>
+  </div>
+</footer>
+
+<script src="js/sound.js"></script>
+<script src="js/films-data.js"></script>
+<script src="js/main.js"></script>
+<script>
+  document.getElementById("year").textContent = new Date().getFullYear();
+  document.getElementById("quiz-btn").addEventListener("click", startQuiz);
+  document.getElementById("surprise-btn").addEventListener("click", () => {
+    const random = FILMS[Math.floor(Math.random() * FILMS.length)];
+    openFilmModal(random);
+  });
+
+  const grid = document.getElementById("all-film-grid");
+  const sortSelect = document.getElementById("sort-select");
+
+  async function applySort() {
+    const sorted = await sortFilms(FILMS, sortSelect.value);
+    renderFilmGrid(grid, sorted);
+  }
+  sortSelect.addEventListener("change", applySort);
+  applySort();
+
+  /* ---------- Hero banner ---------- */
+  let bannerFilms = [];
+  let bannerIndex = 0;
+  let bannerTimer = null;
+
+  function showBannerFilm(i) {
+    bannerIndex = i;
+    const film = bannerFilms[i];
+    const bg = document.getElementById("hero-banner-bg");
+    const hi = `https://img.youtube.com/vi/${film.videoId}/maxresdefault.jpg`;
+    const lo = `https://img.youtube.com/vi/${film.videoId}/hqdefault.jpg`;
+    const probe = new Image();
+    probe.onload = () => { bg.style.backgroundImage = `url('${probe.width > 300 ? hi : lo}')`; };
+    probe.onerror = () => { bg.style.backgroundImage = `url('${lo}')`; };
+    probe.src = hi;
+
+    document.getElementById("hb-eyebrow").textContent = film.featured ? "Featured" : "Trending now";
+    document.getElementById("hb-title").textContent = film.title;
+    document.getElementById("hb-tags").textContent = tagLabel(film.tags);
+    document.getElementById("hb-desc").textContent = film.description;
+    document.getElementById("hb-play").onclick = () => { openFilmModal(film); playFilm(film.videoId, film.id); };
+    document.getElementById("hb-info").onclick = () => openFilmModal(film);
+
+    document.querySelectorAll(".hb-dot").forEach((d, idx) => d.classList.toggle("active", idx === i));
+  }
+
+  function restartBannerTimer() {
+    if (bannerTimer) clearInterval(bannerTimer);
+    if (bannerFilms.length > 1) {
+      bannerTimer = setInterval(() => showBannerFilm((bannerIndex + 1) % bannerFilms.length), 7000);
+    }
+  }
+
+  async function initHeroBanner() {
+    bannerFilms = await getBannerFilms(3);
+    if (bannerFilms.length === 0) return;
+    document.getElementById("hero-banner").style.display = "";
+    document.getElementById("hb-dots").innerHTML = bannerFilms
+      .map((_, i) => `<button class="hb-dot" data-dot="${i}" aria-label="Show banner ${i + 1}"></button>`)
+      .join("");
+    document.querySelectorAll(".hb-dot").forEach((btn) => {
+      btn.addEventListener("click", () => { showBannerFilm(Number(btn.dataset.dot)); restartBannerTimer(); });
+    });
+    showBannerFilm(0);
+    restartBannerTimer();
+  }
+  initHeroBanner();
+</script>
+</body>
+</html>
