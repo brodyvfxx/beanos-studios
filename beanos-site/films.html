@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Films — Beanos Studios</title>
-<meta name="description" content="Watch every Beanos Studios short film right here, in full quality, without leaving the site.">
+<meta name="description" content="Watch every Beanos Studios short film right here — including our one-year anniversary feature, BACK TO THE BEANOS.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/anniversary.css">
 </head>
 <body>
 
@@ -48,9 +49,9 @@
 
 <section style="padding-top:20px;">
   <div class="wrap">
-    <p class="eyebrow">The full shelf</p>
+    <p class="eyebrow eyebrow-gold">🎂 Year one · the full shelf</p>
     <h1 style="margin:8px 0 6px;">Films</h1>
-    <p style="color:var(--text-dim); max-width:60ch; margin-bottom:34px;">Every Beanos Studios short, straight from our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener" style="color:var(--green);">YouTube channel</a>. Click a tape to see the cast and description, then hit play to watch right here.</p>
+    <p style="color:var(--text-dim); max-width:60ch; margin-bottom:34px;">One year, <span data-film-count>17</span> films. Every Beanos Studios short, straight from our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener" style="color:var(--green);">YouTube channel</a>. Click a tape to see the cast and description, then hit play to watch right here.</p>
 
     <div class="quiz-cta">
       <div>
@@ -96,6 +97,7 @@
 <script src="js/sound.js"></script>
 <script src="js/films-data.js"></script>
 <script src="js/main.js"></script>
+<script src="js/anniversary.js"></script>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
   document.getElementById("quiz-btn").addEventListener("click", startQuiz);
@@ -108,7 +110,11 @@
   const sortSelect = document.getElementById("sort-select");
 
   async function applySort() {
-    const sorted = await sortFilms(FILMS, sortSelect.value);
+    let sorted = await sortFilms(FILMS, sortSelect.value);
+    // Anniversary feature stays pinned to the top of the default view.
+    if (sortSelect.value === "newest") {
+      sorted = [...sorted.filter((f) => f.badge), ...sorted.filter((f) => !f.badge)];
+    }
     renderFilmGrid(grid, sorted);
   }
   sortSelect.addEventListener("change", applySort);
@@ -130,7 +136,7 @@
     probe.onerror = () => { bg.style.backgroundImage = `url('${lo}')`; };
     probe.src = hi;
 
-    document.getElementById("hb-eyebrow").textContent = film.featured ? "Featured" : "Trending now";
+    document.getElementById("hb-eyebrow").textContent = film.badge || (film.featured ? "Featured" : "Trending now");
     document.getElementById("hb-title").textContent = film.title;
     document.getElementById("hb-tags").textContent = tagLabel(film.tags);
     document.getElementById("hb-desc").textContent = film.description;
@@ -161,6 +167,12 @@
     restartBannerTimer();
   }
   initHeroBanner();
+
+  document.querySelectorAll("[data-film-count]").forEach((el) => { el.textContent = FILMS.length; });
+
+  // Deep link, e.g. films.html#back-to-the-beanos opens that film's page.
+  const hashFilm = FILMS.find((f) => f.id === decodeURIComponent(location.hash.slice(1)));
+  if (hashFilm) openFilmModal(hashFilm);
 </script>
 </body>
 </html>

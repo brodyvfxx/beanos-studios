@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Beanos Studios</title>
-<meta name="description" content="Beanos Studios makes short films — parodies, originals, and everything in between. Watch them all here.">
+<title>Beanos Studios — 1 Year Anniversary</title>
+<meta name="description" content="Beanos Studios turns one on December 12, 2026! Short films — parodies, originals, and everything in between. Now showing: BACK TO THE BEANOS.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/anniversary.css">
 </head>
 <body>
 
@@ -33,16 +34,68 @@
 <section class="hero">
   <div class="wrap">
     <div>
-      <p class="eyebrow">Now Renting</p>
-      <h1>Beanos Studios</h1>
-      <p class="lede">Short films shot in a living room, held together with props, bad wigs, and worse decisions. Parodies, originals, and everything in between — five to fifteen minutes of chaos at a time.</p>
+      <p class="eyebrow eyebrow-gold">🎉 Year one · December 12, 2026</p>
+      <h1>Beanos Studios <span class="ann-year">turns 1!</span></h1>
+      <p class="lede">Today we're one year old. Short films shot in a living room, held together with props, bad wigs, and worse decisions. Parodies, originals, and everything in between — five to fifteen minutes of chaos at a time.</p>
       <div class="hero-ctas">
+        <a class="btn btn-gold" href="films.html#back-to-the-beanos">▶ Watch BACK TO THE BEANOS</a>
         <a class="btn btn-primary" href="films.html">Browse the films</a>
         <button class="btn btn-outline" id="home-quiz-btn">What should I watch?</button>
       </div>
     </div>
     <div class="hero-tape">
-      <img src="assets/logo.png" alt="Beanos Studios logo" id="hero-logo" class="hero-logo-idle">
+      <img src="assets/logo.png" alt="Beanos Studios logo" id="hero-logo" class="hero-logo-idle" data-confetti>
+      <div class="ann-burst" aria-hidden="true"><b>1</b><span>YEAR!</span></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section id="anniversary-feature" style="padding-bottom:0;">
+  <div class="wrap">
+    <div class="ann-feature" id="ann-feature"></div>
+  </div>
+</section>
+
+<section id="anniversary">
+  <div class="wrap ann-grid">
+    <div>
+      <p class="eyebrow eyebrow-gold">Year one, by the numbers</p>
+      <h2>One year of living-room cinema</h2>
+      <div class="ann-stats">
+        <div class="ann-stat"><b>1</b><span>Year old today</span></div>
+        <div class="ann-stat"><b data-ann-stat="films">17</b><span>Films made</span></div>
+        <div class="ann-stat"><b data-ann-stat="cast">11</b><span>Cast members</span></div>
+        <div class="ann-stat"><b>∞</b><span>Bad wigs</span></div>
+      </div>
+      <p class="ann-clock-label">On the clock since Dec 12, 2025</p>
+      <div class="ann-clock" aria-label="Time since Beanos Studios began">
+        <div><b data-ann-d>365</b><span>days</span></div>
+        <div><b data-ann-h>00</b><span>hours</span></div>
+        <div><b data-ann-m>00</b><span>min</span></div>
+        <div><b data-ann-s>00</b><span>sec</span></div>
+      </div>
+    </div>
+    <div class="ann-cake-card">
+      <p class="eyebrow eyebrow-gold">Make a wish</p>
+      <button type="button" class="ann-cake" data-cake aria-pressed="false" aria-label="Blow out the candle">
+        <svg viewBox="0 0 220 210" role="img" aria-label="Birthday cake with one candle">
+          <ellipse cx="110" cy="190" rx="98" ry="13" fill="#372a54"/>
+          <rect x="26" y="128" width="168" height="58" rx="10" fill="#5b21b6"/>
+          <path d="M26 138 a10 10 0 0 1 10 -10 h148 a10 10 0 0 1 10 10 v4 q-9 14 -18 0 q-9 14 -18 0 q-9 14 -18 0 q-9 14 -18 0 q-9 14 -18 0 q-9 14 -18 0 q-9 14 -18 0 q-9 14 -18 0 q-9 14 -17 0Z" fill="#ff4fd8"/>
+          <rect x="56" y="84" width="108" height="46" rx="9" fill="#9b6dff"/>
+          <path d="M56 93 a9 9 0 0 1 9 -9 h90 a9 9 0 0 1 9 9 v3 q-9 13 -18 0 q-9 13 -18 0 q-9 13 -18 0 q-9 13 -18 0 q-9 13 -18 0Z" fill="#ffd23f"/>
+          <g fill="#39ff8f"><rect x="44" y="154" width="9" height="4" rx="2" transform="rotate(25 48 156)"/><rect x="88" y="162" width="9" height="4" rx="2" transform="rotate(-30 92 164)"/><rect x="140" y="156" width="9" height="4" rx="2" transform="rotate(40 144 158)"/><rect x="172" y="164" width="9" height="4" rx="2" transform="rotate(-20 176 166)"/></g>
+          <g fill="#ffd23f"><rect x="66" y="150" width="9" height="4" rx="2" transform="rotate(-35 70 152)"/><rect x="116" y="168" width="9" height="4" rx="2" transform="rotate(20 120 170)"/><rect x="156" y="144" width="9" height="4" rx="2" transform="rotate(-50 160 146)"/></g>
+          <g fill="#ede9f5"><rect x="78" y="106" width="8" height="4" rx="2" transform="rotate(30 82 108)"/><rect x="128" y="110" width="8" height="4" rx="2" transform="rotate(-25 132 112)"/></g>
+          <rect x="103" y="48" width="14" height="38" rx="3" fill="#ede9f5"/>
+          <path d="M103 58 l14 -6 M103 68 l14 -6 M103 78 l14 -6" stroke="#ff4fd8" stroke-width="3"/>
+          <g class="flame"><path d="M110 12 C97 28 100 46 110 46 C120 46 123 28 110 12Z" fill="#ffd23f"/><path d="M110 28 C105 36 106 44 110 44 C114 44 115 36 110 28Z" fill="#ff8a3d"/></g>
+          <g class="smoke" fill="none" stroke="#a89cc8" stroke-width="3" stroke-linecap="round"><path d="M110 44 q-8 -8 0 -16 q8 -8 0 -16"/></g>
+        </svg>
+      </button>
+      <p class="ann-cake-msg" data-cake-msg>Tap the candle to blow it out.</p>
     </div>
   </div>
 </section>
@@ -102,10 +155,44 @@
 <script src="js/sound.js"></script>
 <script src="js/films-data.js"></script>
 <script src="js/main.js"></script>
+<script src="js/anniversary.js"></script>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
   renderRandomRecentFilms(document.getElementById("home-film-grid"), 4);
   document.getElementById("home-quiz-btn").addEventListener("click", startQuiz);
+
+  // Anniversary stats, straight from the film catalog
+  const castNames = new Set();
+  FILMS.forEach((f) => f.cast.forEach(([n]) => { if (!/\(cat\)/i.test(n)) castNames.add(n); }));
+  document.querySelector('[data-ann-stat="films"]').textContent = FILMS.length;
+  document.querySelector('[data-ann-stat="cast"]').textContent = castNames.size;
+
+  // "Now showing" feature band for the anniversary film
+  (function () {
+    const film = FILMS.find((f) => f.badge) || FILMS.find((f) => f.featured);
+    const box = document.getElementById("ann-feature");
+    if (!film || !box) return;
+    const cast = film.cast.map(([n]) => `<span><b>${escapeHtml(n)}</b></span>`).join("");
+    box.innerHTML = `
+      <button type="button" class="ann-feature-thumb" aria-label="Open ${escapeHtml(film.title)}">
+        <img src="${thumbUrl(film.videoId)}" alt="${escapeHtml(film.title)} thumbnail">
+        <div class="play-badge"><div class="tri"></div></div>
+      </button>
+      <div>
+        <p class="eyebrow eyebrow-gold">${escapeHtml(film.badge || "Now showing")} · now showing</p>
+        <h2>${escapeHtml(film.title)}</h2>
+        <p class="tape-tags">${tagLabel(film.tags)}</p>
+        <p class="desc">${escapeHtml(film.description)}</p>
+        <div class="crt-cast">${cast}</div>
+        <div class="hero-ctas">
+          <button type="button" class="btn btn-gold" id="ann-play">▶ Play</button>
+          <button type="button" class="btn btn-outline" id="ann-info">Cast &amp; details</button>
+        </div>
+      </div>`;
+    box.querySelector(".ann-feature-thumb").addEventListener("click", () => { openFilmModal(film); playFilm(film.videoId, film.id); });
+    document.getElementById("ann-play").addEventListener("click", () => { openFilmModal(film); playFilm(film.videoId, film.id); });
+    document.getElementById("ann-info").addEventListener("click", () => openFilmModal(film));
+  })();
 
   const watched = getWatchedFilms();
   if (watched.length > 0) {

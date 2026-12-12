@@ -259,6 +259,24 @@ const FILMS = [
       ["Norah Johncocks", "Mentor"],
       ["Colin Wood", "Eumaeus, Cyclops"]
     ]
+  },
+  {
+    id: "back-to-the-beanos",
+    order: 17,
+    featured: true,
+    badge: "🎂 Anniversary Feature",
+    title: "BACK TO THE BEANOS",
+    videoId: "5hy12bQ6ujE",
+    tags: ["time travel", "comedy", "adventure"],
+    description: "Brody McFart is thrown into the past alongside his unlikely partner-in-crime, Gramps, his eccentric best friend who recently escaped from a nursing home. Together, they embark on a chaotic time-travel adventure to rewrite history, change Brody’s future, and stop him from becoming a loser.",
+    cast: [
+      ["Brodizzle Mooligan", ""],
+      ["Tricky Leyasu", ""],
+      ["Jorey Tree", ""],
+      ["Noran Keefer", ""],
+      ["TeeJay Part", ""],
+      ["Norah Johncocks", ""]
+    ]
   }
 ];
 

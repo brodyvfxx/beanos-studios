@@ -44,6 +44,16 @@
     tone({ freq: 260, duration: 0.32, type: "sine", volume: 0.07, glideTo: 780 });
   };
 
+  // Anniversary extras: a little fanfare and a balloon pop.
+  window.playPartySound = function () {
+    [523, 659, 784, 1047, 784, 1047].forEach((f, i) => {
+      setTimeout(() => tone({ freq: f, duration: i === 5 ? 0.35 : 0.12, type: "triangle", volume: 0.07 }), i * 95);
+    });
+  };
+  window.playPopSound = function () {
+    tone({ freq: 1100, duration: 0.07, type: "square", volume: 0.05, glideTo: 140 });
+  };
+
   function refreshToggleButtons() {
     document.querySelectorAll("[data-sound-toggle]").forEach((btn) => {
       btn.textContent = muted ? "🔇" : "🔊";

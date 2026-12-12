@@ -87,7 +87,7 @@ function formatRelativeAge(dateStr) {
    Featured films (like Risk) always lead. Remaining slots are filled from
    a pool of relatively recent films, ranked by rating. */
 async function getBannerFilms(maxCount = 3, recentPoolSize = 6) {
-  const featured = FILMS.filter((f) => f.featured);
+  const featured = FILMS.filter((f) => f.featured).sort((a, b) => b.order - a.order);
   const rest = FILMS.filter((f) => !f.featured);
 
   const ytStats = await ensureYtStats();
@@ -109,7 +109,7 @@ async function getBannerFilms(maxCount = 3, recentPoolSize = 6) {
 }
 /* ---------- Random-but-recent picks (used on the homepage) ---------- */
 async function renderRandomRecentFilms(container, count = 4, poolSize = 8) {
-  const featured = FILMS.filter((f) => f.featured);
+  const featured = FILMS.filter((f) => f.featured).sort((a, b) => b.order - a.order);
   const rest = FILMS.filter((f) => !f.featured);
   const stats = await ensureYtStats();
   const withDates = rest.filter((f) => stats[f.videoId] && stats[f.videoId].publishedAt);
@@ -134,13 +134,13 @@ function renderFilmGrid(container, films) {
   container.innerHTML = "";
   films.forEach((film) => {
     const card = document.createElement("button");
-    card.className = "tape-card";
+    card.className = "tape-card" + (film.badge ? " tape-card-gold" : "");
     card.setAttribute("data-film-id", film.id);
     card.innerHTML = `
       <div class="tape-thumb">
         <img src="${thumbUrl(film.videoId)}" alt="${escapeHtml(film.title)} thumbnail" loading="lazy">
         <div class="play-badge"><div class="tri"></div></div>
-        ${film.featured ? '<span class="featured-badge">★ Featured</span>' : ""}
+        ${film.featured ? `<span class="featured-badge${film.badge ? " anniversary" : ""}">${film.badge ? escapeHtml(film.badge) : "★ Featured"}</span>` : ""}
       </div>
       <div class="tape-label">
         <p class="tape-title">${escapeHtml(film.title)}</p>
@@ -215,7 +215,7 @@ function openFilmModal(film) {
   screen.querySelector(".play-badge").addEventListener("click", () => playFilm(film.videoId, film.id));
 
   const castHtml = film.cast
-    .map(([name, role]) => `<span><b class="cast-name-link" data-cast-name="${escapeHtml(name)}">${escapeHtml(name)}</b> — ${escapeHtml(role)}</span>`)
+    .map(([name, role]) => `<span><b class="cast-name-link" data-cast-name="${escapeHtml(name)}">${escapeHtml(name)}</b>${role ? " — " + escapeHtml(role) : ""}</span>`)
     .join("");
 
   body.innerHTML = `
@@ -582,7 +582,8 @@ const QUIZ_CATEGORIES = {
   "somethings-off": { label: "Something's Off", filmIds: ["the-experiment", "water-bottle-kicker"] },
   "family-chaos": { label: "Family Chaos", filmIds: ["earthcake-debbie", "health-project"] },
   "offbeat-heartfelt": { label: "Offbeat & Heartfelt", filmIds: ["fixation", "tales-of-a-tender"] },
-  "mythic-quest": { label: "Mythic Quest", filmIds: ["the-odyssey"] }
+  "mythic-quest": { label: "Mythic Quest", filmIds: ["the-odyssey"] },
+  "time-travel": { label: "Time-Travel Chaos", filmIds: ["back-to-the-beanos"] }
 };
 
 const QUIZ_QUESTIONS = [
@@ -596,7 +597,8 @@ const QUIZ_QUESTIONS = [
       { label: "A simulation where something's not right", cat: "somethings-off" },
       { label: "A house that's gone completely off the rails", cat: "family-chaos" },
       { label: "A quiet bar with a strange story to tell", cat: "offbeat-heartfelt" },
-      { label: "A decade-long trip home from a war", cat: "mythic-quest" }
+      { label: "A decade-long trip home from a war", cat: "mythic-quest" },
+      { label: "A time machine and a very bad idea", cat: "time-travel" }
     ]
   },
   {
@@ -609,7 +611,8 @@ const QUIZ_QUESTIONS = [
       { label: "Unsettling, in a funny way", cat: "somethings-off" },
       { label: "Wholesome chaos", cat: "family-chaos" },
       { label: "Sweet, with a twist", cat: "offbeat-heartfelt" },
-      { label: "Epic, mythic, gods-are-involved", cat: "mythic-quest" }
+      { label: "Epic, mythic, gods-are-involved", cat: "mythic-quest" },
+      { label: "Rewriting history, one mistake at a time", cat: "time-travel" }
     ]
   },
   {
@@ -622,7 +625,8 @@ const QUIZ_QUESTIONS = [
       { label: "Something creepy, played for laughs", cat: "somethings-off" },
       { label: "Family members losing it", cat: "family-chaos" },
       { label: "A wish that backfires", cat: "offbeat-heartfelt" },
-      { label: "Ancient heroes making terrible decisions", cat: "mythic-quest" }
+      { label: "Ancient heroes making terrible decisions", cat: "mythic-quest" },
+      { label: "Changing the past and making it worse", cat: "time-travel" }
     ]
   }
 ];
