@@ -575,7 +575,7 @@ async function likeComment(btn) {
    scattering across loosely-related tags.
    ============================================================ */
 const QUIZ_CATEGORIES = {
-  "crime-parody": { label: "Crime Parody", filmIds: ["cf1", "the-gabafather"] },
+  "crime-parody": { label: "Crime Parody", filmIds: ["dixter", "cf1", "the-gabafather"] },
   "heist-chaos": { label: "Heist & Chaos", filmIds: ["prison-heist", "alone-at-home"] },
   "galaxy-parody": { label: "Galaxy-Sized Parody", filmIds: ["planet-battles", "project-slarp"] },
   "survival-competition": { label: "Survival Competition", filmIds: ["starvation-games", "bolan-supreme", "risk"] },

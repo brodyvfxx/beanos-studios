@@ -238,13 +238,13 @@ const FILMS = [
       ["TeeJay Part", "Colonial Boy/Boy in Blue, boy who never got to play"],
       ["Hoodsen Fountain", "Modern Day Boy, Boy in Grey"],
       ["Norah Johncocks", "Pirate/Boy in White"],
-      ["Colin Wood", "Neandrathal/Boy in purple"]
+      ["Colin Wood", "Neandrathal/Boy in purple"],
+      ["Jorey Tree", "The Farmer"]
     ]
   },
   {
     id: "the-odyssey",
     order: 16,
-    featured: true,
     title: "The Odyssey",
     videoId: "OkxVPJDjvH4",
     tags: ["parody", "epic", "absurd"],
@@ -263,19 +263,35 @@ const FILMS = [
   {
     id: "back-to-the-beanos",
     order: 17,
-    featured: true,
-    badge: "🎂 Anniversary Feature",
     title: "BACK TO THE BEANOS",
     videoId: "5hy12bQ6ujE",
     tags: ["time travel", "comedy", "adventure"],
     description: "Brody McFart is thrown into the past alongside his unlikely partner-in-crime, Gramps, his eccentric best friend who recently escaped from a nursing home. Together, they embark on a chaotic time-travel adventure to rewrite history, change Brody’s future, and stop him from becoming a loser.",
     cast: [
-      ["Brodizzle Mooligan", ""],
-      ["Tricky Leyasu", ""],
-      ["Jorey Tree", ""],
-      ["Noran Keefer", ""],
-      ["TeeJay Part", ""],
-      ["Norah Johncocks", ""]
+      ["Brodizzle Mooligan", "Brody McFart"],
+      ["Jorey Tree", "Gramps"],
+      ["Noran Keefer", "Brody's Mom"],
+      ["TeeJay Part", "Brody's Dad"],
+      ["Tricky Leyasu", "Water Salesman"],
+      ["Norah Johncocks", "The Dinosaur"]
+    ]
+  },
+  {
+    id: "dixter",
+    order: 18,
+    featured: true,
+    title: "DIXTER",
+    videoId: "Zc3B5VxNR-o",
+    tags: ["crime", "thriller", "parody"],
+    description: "Dixie works with the police and secretly kills people he thinks deserve it — until a masked killer starts leaving skull-mask notes that say they're the same.",
+    cast: [
+      ["Brodizzle Mooligan", "Dixie"],
+      ["Noran Keefer", "Debra"],
+      ["Norah Johncocks", "Harry, Brandy Hayville"],
+      ["Tricky Leyasu", "Doakes"],
+      ["Jorey Tree", "Angel"],
+      ["Hoodsen Fountain", "Masuka, Opening Victim"],
+      ["TeeJay Part", "The Skull Killer"]
     ]
   }
 ];

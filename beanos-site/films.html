@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Films — Beanos Studios</title>
-<meta name="description" content="Watch every Beanos Studios short film right here — including our one-year anniversary feature, BACK TO THE BEANOS.">
+<meta name="description" content="Watch every Beanos Studios short film right here, in full quality, without leaving the site. Now featuring DIXTER.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="assets/logo.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/anniversary.css">
+<link rel="stylesheet" href="css/party.css">
 </head>
 <body>
 
@@ -24,6 +24,7 @@
       <a href="index.html">Home</a>
       <a href="films.html" class="active">Films</a>
       <a href="cast.html">Meet the Cast</a>
+      <a href="beanillion.html" class="nav-new">Beanillion</a>
       <a href="suggestions.html">Suggestions</a>
       <a href="contact.html">Inquiries &amp; Issues</a>
       <button class="sound-toggle" data-sound-toggle aria-label="Mute sounds">🔊</button>
@@ -49,9 +50,9 @@
 
 <section style="padding-top:20px;">
   <div class="wrap">
-    <p class="eyebrow eyebrow-gold">🎂 Year one · the full shelf</p>
+    <p class="eyebrow">The full shelf</p>
     <h1 style="margin:8px 0 6px;">Films</h1>
-    <p style="color:var(--text-dim); max-width:60ch; margin-bottom:34px;">One year, <span data-film-count>17</span> films. Every Beanos Studios short, straight from our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener" style="color:var(--green);">YouTube channel</a>. Click a tape to see the cast and description, then hit play to watch right here.</p>
+    <p style="color:var(--text-dim); max-width:60ch; margin-bottom:34px;"><span data-film-count>18</span> films and counting. Every Beanos Studios short, straight from our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener" style="color:var(--green);">YouTube channel</a>. Click a tape to see the cast and description, then hit play to watch right here.</p>
 
     <div class="quiz-cta">
       <div>
@@ -97,7 +98,7 @@
 <script src="js/sound.js"></script>
 <script src="js/films-data.js"></script>
 <script src="js/main.js"></script>
-<script src="js/anniversary.js"></script>
+<script src="js/party.js"></script>
 <script>
   document.getElementById("year").textContent = new Date().getFullYear();
   document.getElementById("quiz-btn").addEventListener("click", startQuiz);
@@ -111,9 +112,9 @@
 
   async function applySort() {
     let sorted = await sortFilms(FILMS, sortSelect.value);
-    // Anniversary feature stays pinned to the top of the default view.
+    // The featured film stays pinned to the top of the default view.
     if (sortSelect.value === "newest") {
-      sorted = [...sorted.filter((f) => f.badge), ...sorted.filter((f) => !f.badge)];
+      sorted = [...sorted.filter((f) => f.featured), ...sorted.filter((f) => !f.featured)];
     }
     renderFilmGrid(grid, sorted);
   }

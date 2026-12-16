@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beanillion — Beanos Studios</title>
+<meta name="description" content="Beanillion: a daily Beanos Studios trivia dive. One prompt a day — name the rarest answer you can and send the bean to the bottom.">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/party.css">
+<link rel="stylesheet" href="css/beanillion.css">
+</head>
+<body class="bn-page" data-no-balloons>
+
+<nav class="site-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="Beanos Studios logo">
+      <span>BEANOS <em>STUDIOS</em></span>
+    </a>
+    <button class="nav-toggle">MENU</button>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="films.html">Films</a>
+      <a href="cast.html">Meet the Cast</a>
+      <a href="beanillion.html" class="nav-new active">Beanillion</a>
+      <a href="suggestions.html">Suggestions</a>
+      <a href="contact.html">Inquiries &amp; Issues</a>
+      <button class="sound-toggle" data-sound-toggle aria-label="Mute sounds">🔊</button>
+    </div>
+  </div>
+</nav>
+
+<main class="bn-stage" id="bn-stage">
+  <canvas id="bn-canvas" aria-hidden="true"></canvas>
+  <div class="bn-ruler" id="bn-ruler" aria-hidden="true"></div>
+
+  <header class="bn-hud">
+    <div class="bn-brand"><b>BEANILLION</b><span id="bn-dive-no">#1</span></div>
+    <div class="bn-depth" aria-live="off">
+      <b><span id="bn-depth-num">0</span><small>m</small></b>
+      <span id="bn-zone">Sunlight Shallows</span>
+    </div>
+    <div class="bn-icons">
+      <button class="bn-icon" id="bn-help" type="button" aria-label="How to play" title="How to play">?</button>
+      <button class="bn-icon" id="bn-stats" type="button" aria-label="Your stats" title="Your stats">
+        <svg viewBox="0 0 9 9" aria-hidden="true"><rect x="0" y="5" width="2" height="4" fill="currentColor"/><rect x="3.5" y="2" width="2" height="7" fill="currentColor"/><rect x="7" y="0" width="2" height="9" fill="currentColor"/></svg>
+      </button>
+      <button class="bn-icon" id="bn-archive" type="button" aria-label="Archive of past dives" title="Archive">
+        <svg viewBox="0 0 9 9" aria-hidden="true"><rect x="0" y="1" width="9" height="8" fill="currentColor"/><rect x="1" y="3" width="7" height="5" fill="#0a1838"/><rect x="2" y="0" width="1" height="2" fill="currentColor"/><rect x="6" y="0" width="1" height="2" fill="currentColor"/><rect x="2" y="4" width="2" height="1" fill="currentColor"/><rect x="5" y="4" width="2" height="1" fill="currentColor"/><rect x="2" y="6" width="2" height="1" fill="currentColor"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="bn-panel" id="bn-panel"></div>
+</main>
+
+<div class="bn-modal" id="bn-modal" role="dialog" aria-modal="true" aria-labelledby="bn-modal-title">
+  <div class="bn-modal-box">
+    <button class="bn-modal-close" type="button" aria-label="Close">✕</button>
+    <h2 id="bn-modal-title"></h2>
+    <div id="bn-modal-body"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> Beanos Studios</span>
+    <span>Every film lives on our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a></span>
+  </div>
+</footer>
+
+<script src="js/sound.js"></script>
+<script src="js/main.js"></script>
+<script src="js/party.js"></script>
+<script src="js/beanillion-data.js"></script>
+<script src="js/beanillion.js"></script>
+<script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+</body>
+</html>
