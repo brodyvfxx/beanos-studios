@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Beanillion — Beanos Studios</title>
 <meta name="description" content="Beanillion: a daily Beanos Studios trivia dive. One prompt a day — name the rarest answer you can and send the bean to the bottom.">
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -35,9 +35,11 @@
 
 <main class="bn-stage" id="bn-stage">
   <canvas id="bn-canvas" aria-hidden="true"></canvas>
+  <canvas id="bn-bean" aria-hidden="true"></canvas>
+  <div class="bn-banner" id="bn-banner" aria-live="polite"></div>
   <div class="bn-ruler" id="bn-ruler" aria-hidden="true"></div>
 
-  <header class="bn-hud">
+  <header class="bn-hud" id="bn-hud">
     <div class="bn-brand"><b>BEANILLION</b><span id="bn-dive-no">#1</span></div>
     <div class="bn-depth" aria-live="off">
       <b><span id="bn-depth-num">0</span><small>m</small></b>

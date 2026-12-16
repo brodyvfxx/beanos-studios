@@ -89,19 +89,86 @@
   }
   function typoAllowance(len) {
     if (len < 4) return 0;
-    if (len <= 6) return 1;
-    if (len <= 10) return 2;
-    return 3;
+    if (len <= 5) return 1;
+    if (len <= 8) return 2;
+    if (len <= 12) return 3;
+    return 4;
+  }
+  // sound-alike spelling: "sherill" ≈ "sheryl", "debby" ≈ "debbie", "kolin" ≈ "colin"
+  function loose(s) {
+    return s.replace(/ph/g, "f").replace(/ck/g, "k").replace(/q/g, "k").replace(/c(?=[aour]|$)/g, "k")
+      .replace(/z/g, "s").replace(/ie\b|y\b|ee\b|ey\b/g, "i").replace(/y/g, "i").replace(/(.)\1+/g, "$1");
   }
 
   function indexAnswers(answers) {
     answers.forEach((a) => {
       const keys = [a.name].concat(a.aliases || []).map(norm).filter(Boolean);
-      a._keys = Array.from(new Set(keys)).map((k) => ({
-        k, s: singular(k), c: k.replace(/ /g, ""), sorted: k.split(" ").sort().join(" "), tokens: k.split(" ")
-      }));
+      a._keys = Array.from(new Set(keys)).map((k) => {
+        const tokens = k.split(" ");
+        return {
+          k, s: singular(k), c: k.replace(/ /g, ""), l: loose(k.replace(/ /g, "")),
+          sorted: k.split(" ").sort().join(" "), tokens, sig: tokens.filter((t) => !STOP.has(t))
+        };
+      });
     });
     return answers;
+  }
+
+  // how alike two single words are, 0–1
+  function wordSim(a, b) {
+    if (a === b || singular(a) === singular(b)) return 1;
+    if (loose(a) === loose(b)) return 0.96;
+    if (a.length >= 3 && b.startsWith(a)) return a.length >= 5 ? 0.93 : 0.86;   // "skul" → "skull", "pepper" → "pepperoni"
+    if (b.length >= 4 && a.startsWith(b)) return 0.92;                            // "russian" → "russia"
+    const la = loose(a), lb = loose(b);
+    if (la.length >= 3 && lb.startsWith(la)) return 0.84;                         // "lucy" → "lucielle"
+    const L = Math.max(a.length, b.length), cap = typoAllowance(L);
+    if (!cap) return 0;
+    const d = editDistance(a, b, cap);
+    if (d <= cap) return 1 - d / L;
+    if (Math.min(la.length, lb.length) < 3) return 0;
+    const LL = Math.max(la.length, lb.length);
+    const dl = editDistance(la, lb, typoAllowance(LL));
+    return dl <= typoAllowance(LL) ? 1 - dl / LL - 0.04 : 0;
+  }
+
+  // how well the typed text fits one name, 0–1
+  function keyScore(k, kc, inTokens, key) {
+    let best = 0;
+    // whole string, spaces ignored ("waterbottle kiker")
+    const L = Math.max(kc.length, key.c.length), cap = typoAllowance(L);
+    if (cap) {
+      const d = editDistance(kc, key.c, cap);
+      if (d <= cap) best = Math.max(best, 1 - d / L);
+    }
+    if (loose(kc) === key.l) best = Math.max(best, 0.96);
+    // word by word, allowing missing or extra filler words
+    const sigIn = inTokens.filter((t) => !STOP.has(t));
+    const useIn = sigIn.length ? sigIn : inTokens;
+    if (useIn.length && key.tokens.length) {
+      const used = new Set();
+      let sum = 0, hit = 0, miss = 0, strong = false;
+      for (const t of useIn) {
+        let bs = 0, bi = -1;
+        key.tokens.forEach((kt, i) => { const s = wordSim(t, kt); if (s > bs) { bs = s; bi = i; } });
+        if (bs < 0.68) { miss++; continue; }
+        hit++; sum += bs; used.add(key.tokens[bi]);
+        if (bs >= 0.9) strong = true;
+      }
+      // a stray extra word ("obi one") counts half against you instead of ruling it out
+      const ok = hit > 0 && (miss === 0 || (strong && hit >= miss));
+      if (ok) {
+        const coverage = sum / (hit + 0.5 * miss);
+        const keySig = key.sig.length ? key.sig : key.tokens;
+        const covered = keySig.filter((t) => used.has(t)).length / keySig.length;
+        let s = 0.8 * coverage + 0.2 * covered;
+        if (!sigIn.length) s = Math.min(s, 0.78);        // only filler words ("officer") → suggest, never auto-accept
+        best = Math.max(best, s);
+      }
+    }
+    // squashed together or split apart ("hairyball", "water bottlekicker")
+    if (kc.length >= 5 && sigIn.length && key.c.includes(kc)) best = Math.max(best, 0.8 + 0.15 * (kc.length / key.c.length));
+    return best;
   }
 
   function matchAnswer(input, answers) {
@@ -118,46 +185,17 @@
       }
     }
 
-    // 2) distinctive partial names ("cheesy" → Detective Cheesy Fingers)
-    const tokens = k.split(" ");
-    const sigTokens = tokens.filter((t) => !STOP.has(t));
-    const partial = new Set();
-    if (sigTokens.length && kc.length >= 3) {
-      for (const a of answers) {
-        for (const key of a._keys) {
-          const kt = key.tokens.map(singular);
-          if (tokens.every((t) => kt.includes(singular(t)))) { partial.add(a); break; }
-          if (kc.length >= 5 && key.c.startsWith(kc)) { partial.add(a); break; }
-        }
-      }
-    }
-    if (partial.size === 1) return { type: "exact", answer: [...partial][0], partial: true };
-    if (partial.size > 1) return { type: "suggest", options: rankOptions([...partial]).slice(0, 4), ambiguous: true };
-
-    // 3) typos → "Did you mean…?"
-    const cap = typoAllowance(kc.length);
-    if (cap > 0) {
-      const scored = [];
-      for (const a of answers) {
-        let best = 99;
-        for (const key of a._keys) {
-          best = Math.min(best, editDistance(kc, key.c, cap));
-          if (tokens.length === 1 && kc.length >= 5) {
-            for (const t of key.tokens) if (t.length >= 5 && !STOP.has(t)) best = Math.min(best, editDistance(kc, t, cap) + 0.5);
-          }
-        }
-        if (best <= cap) scored.push({ a, d: best });
-      }
-      if (scored.length) {
-        scored.sort((x, y) => x.d - y.d || TIER_ORDER.indexOf(x.a.tier) - TIER_ORDER.indexOf(y.a.tier));
-        const top = scored[0].d;
-        return { type: "suggest", options: scored.filter((s) => s.d <= top + 0.5).slice(0, 4).map((s) => s.a) };
-      }
-    }
-    return { type: "none" };
-  }
-  function rankOptions(list) {
-    return list.sort((x, y) => TIER_ORDER.indexOf(x.tier) - TIER_ORDER.indexOf(y.tier) || x.name.localeCompare(y.name));
+    // 2) score every answer and take the closest
+    const inTokens = k.split(" ");
+    const scored = answers.map((a) => ({ a, s: Math.max(...a._keys.map((key) => keyScore(k, kc, inTokens, key))) }))
+      .filter((x) => x.s >= 0.55)
+      .sort((x, y) => y.s - x.s || TIER_ORDER.indexOf(x.a.tier) - TIER_ORDER.indexOf(y.a.tier));
+    if (!scored.length) return { type: "none" };
+    const top = scored[0], second = scored[1];
+    // a clear winner that's close enough → just accept it
+    if (top.s >= 0.84 && (!second || second.s < top.s - 0.07)) return { type: "exact", answer: top.a, fuzzy: true };
+    const options = scored.filter((x) => x.s >= Math.max(0.55, top.s - 0.15)).slice(0, 4).map((x) => x.a);
+    return { type: "suggest", options };
   }
 
   // Everything that exists in Beanos lore, for a friendlier "not on this list" message
@@ -397,6 +435,8 @@
       for (let i = 0; i < 6; i++) note(400 + Math.random() * 500, { at: i * 0.12 + Math.random() * 0.05, dur: 0.06, type: "sine", vol: 0.03, glide: 1200 });
     },
     results() { [392, 523, 659, 784].forEach((f, i) => note(f, { at: i * 0.1, dur: 0.18, type: "triangle", vol: 0.05 })); },
+    hop() { note(260, { dur: 0.16, type: "square", vol: 0.045, glide: 720 }); note(520, { at: 0.12, dur: 0.12, type: "triangle", vol: 0.03, glide: 1040 }); },
+    land() { note(150, { dur: 0.22, type: "sine", vol: 0.09, glide: 60 }); noise({ dur: 0.35, vol: 0.03, from: 700, to: 100 }); },
     pop() { note(900, { dur: 0.05, type: "square", vol: 0.04, glide: 200 }); }
   };
 
@@ -464,10 +504,16 @@
     cv: null, ctx: null, IW: 0, IH: 0, scale: 4, PPM: 0.5,
     depth: 0, target: 0, anim: null, t: 0, bubbles: [], snow: [], creatures: [],
     sprites: {}, blinkUntil: 0, nextBlink: 0, shake: 0, onDepth: null,
+    focus: 0, focusTarget: 0, lag: 0, vel: 0, frac: 0, streaks: [], dive: null, blinking: false,
+    pose: { y: 0, rot: 0, sx: 1, sy: 1 },
 
-    init(canvas) {
+    init(canvas, beanEl) {
       this.cv = canvas;
       this.ctx = canvas.getContext("2d");
+      this.beanEl = beanEl;
+      beanEl.width = BEAN[0].length;
+      beanEl.height = BEAN.length;
+      this.beanCtx = beanEl.getContext("2d");
       this.sprites.bean = makeSprite(BEAN, PAL);
       this.sprites.blink = makeSprite(BEAN_BLINK, PAL);
       const fishPal = (f) => ({ f, e: "#0b1020", t: f });
@@ -496,26 +542,47 @@
     },
 
     resize() {
-      const rect = this.cv.getBoundingClientRect();
-      this.scale = rect.width < 560 ? 3 : 4;
-      this.IW = Math.max(80, Math.ceil(rect.width / this.scale));
-      this.IH = Math.max(80, Math.ceil(rect.height / this.scale));
+      const stage = this.cv.parentElement.getBoundingClientRect();
+      this.cssH = stage.height;
+      this.scale = stage.width < 560 ? 3 : 4;
+      this.IW = Math.max(80, Math.ceil(stage.width / this.scale));
+      this.IH = Math.max(80, Math.ceil(stage.height / this.scale));
+      // canvas is drawn at exact whole-pixel scale, one row taller, and slid by a fraction of a pixel for smooth scrolling
       this.cv.width = this.IW;
-      this.cv.height = this.IH;
+      this.cv.height = this.IH + 2;
+      this.cv.style.width = this.IW * this.scale + "px";
+      this.cv.style.height = (this.IH + 2) * this.scale + "px";
       this.PPM = (this.IH * 2.6) / 1000;
       this.ctx.imageSmoothingEnabled = false;
       if (!this.dark) this.dark = document.createElement("canvas");
-      this.dark.width = this.IW; this.dark.height = this.IH;
+      this.dark.width = this.IW; this.dark.height = this.IH + 2;
+      this.beanEl.style.width = BEAN[0].length * this.scale + "px";
+      this.beanEl.style.height = BEAN.length * this.scale + "px";
+      if (!this.focusTarget) this.focusTarget = this.cssH * 0.3;
+      if (!this.focus) this.focus = this.focusTarget;
     },
 
-    beanScreenY() { return Math.round(this.IH * (this.IH > this.IW * 1.2 ? 0.27 : 0.3)); },
+    beanCssH() { return BEAN.length * this.scale; },
+    // where the bean sits on screen, in canvas pixels
+    beanScreenY() { return (this.focus + this.lag) / this.scale; },
 
+    // a plain glide (used when loading a finished dive)
     diveTo(m, done) {
       const from = this.depth, to = clamp(m, 0, MAX_DEPTH);
-      const dur = 1100 + Math.abs(to - from) * 1.5;
+      const dur = 900 + Math.abs(to - from) * 1.2;
       this.anim = { from, to, start: performance.now(), dur, done };
-      for (let i = 0; i < 26; i++) this.spawnBubble(true);
       return dur;
+    },
+
+    // the real dive: hop, flip head-first, plunge, flip back and land
+    diveSequence(m, onLand) {
+      const from = this.depth, to = clamp(m, 0, MAX_DEPTH);
+      const W = 300, D = 900 + Math.min(2400, Math.abs(to - from) * 2.1), L = 620;
+      this.anim = null;
+      this.dive = { from, to, start: performance.now(), W, D, L, onLand, landed: false };
+      sfx.hop();
+      setTimeout(() => sfx.descend(D / 1000), W);
+      return W + D + L;
     },
 
     spawnBubble(fromBean) {
@@ -534,25 +601,95 @@
       const dt = this.lastTs ? Math.min(50, ts - this.lastTs) : 16;
       this.lastTs = ts;
       this.t += dt / 1000;
+      const prevDepth = this.depth;
+      const now = performance.now();
+      const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      const pose = this.pose;
+      pose.y = 0; pose.rot = 0; pose.sx = 1; pose.sy = 1;
 
       if (this.anim) {
         const a = this.anim;
-        const p = clamp((ts - a.start) / a.dur, 0, 1);
-        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-        this.depth = a.from + (a.to - a.from) * e;
-        if (Math.random() < 0.6) this.spawnBubble(true);
+        const p = clamp((now - a.start) / a.dur, 0, 1);
+        this.depth = a.from + (a.to - a.from) * ease(p);
+        if (Math.random() < 0.5) this.spawnBubble(true);
         if (p >= 1) { this.anim = null; this.depth = a.to; if (a.done) a.done(); }
       }
+
+      if (this.dive) {
+        const d = this.dive, t = now - d.start, sc = this.scale;
+        // 1) hop up and tip over
+        const hop = clamp(t / (d.W + 260), 0, 1);
+        pose.y = -6 * sc * Math.sin(Math.PI * hop);
+        if (t < 120) { const q = t / 120; pose.sy = 1 - 0.18 * Math.sin(Math.PI * q); pose.sx = 1 + 0.12 * Math.sin(Math.PI * q); }
+        pose.rot = 180 * ease(clamp((t - 90) / (d.W + 200), 0, 1));
+        // 2) the plunge
+        const p = clamp((t - d.W) / d.D, 0, 1);
+        if (t >= d.W) {
+          this.depth = d.from + (d.to - d.from) * ease(p);
+          if (Math.random() < 0.8) this.spawnBubble(true);
+        }
+        // 3) flip back upright and land with a squash
+        const u = clamp((t - d.W - d.D) / d.L, 0, 1);
+        if (t >= d.W + d.D) {
+          const c1 = 1.70158, c3 = c1 + 1;
+          const back = 1 + c3 * Math.pow(u - 1, 3) + c1 * Math.pow(u - 1, 2);
+          pose.rot = 180 + 180 * back;
+          const sq = Math.sin(Math.PI * clamp(u * 1.6, 0, 1)) * (1 - u);
+          pose.sy = 1 - 0.22 * sq; pose.sx = 1 + 0.16 * sq;
+          pose.y = 3 * sc * sq;
+          if (!d.landed) { d.landed = true; sfx.land(); for (let i = 0; i < 18; i++) this.spawnBubble(true); }
+        }
+        if (t >= d.W + d.D + d.L) {
+          this.depth = d.to; this.dive = null; pose.rot = 0; pose.sy = pose.sx = 1; pose.y = 0;
+          if (d.onLand) d.onLand();
+        }
+      }
+
+      // speed → stretch, camera lag and streaks
+      const v = dt > 0 ? ((this.depth - prevDepth) / dt) * 1000 : 0;
+      this.vel += (v - this.vel) * 0.25;
+      const speed = Math.abs(this.vel);
+      if (this.dive && speed > 30) {
+        const st = Math.min(0.22, speed / 2600);
+        pose.sy *= 1 + st; pose.sx *= 1 - st * 0.6;
+      }
+      const lagT = clamp(this.vel * 0.16, -this.cssH * 0.08, this.cssH * 0.1);
+      this.lag += (lagT - this.lag) * (1 - Math.exp(-dt / 220));
+      this.focus += (this.focusTarget - this.focus) * (1 - Math.exp(-dt / 160));
+      if (speed > 60) {
+        const n = Math.min(4, Math.floor(speed / 140) + 1);
+        for (let i = 0; i < n; i++) this.streaks.push({ x: Math.random() * this.IW, y: this.IH + Math.random() * 12, len: 3 + speed * 0.014 });
+      }
+
       if (this.onDepth) this.onDepth(this.depth);
-      this.draw();
+      this.draw(dt);
+      this.drawBean(now);
     },
 
-    draw() {
-      const { ctx, IW, IH, PPM } = this;
+    drawBean(now) {
+      if (now > this.nextBlink) { this.blinkUntil = now + 140; this.nextBlink = now + 2500 + Math.random() * 3500; }
+      const blink = now < this.blinkUntil;
+      if (blink !== this.blinking || !this.beanDrawn) {
+        this.blinking = blink; this.beanDrawn = true;
+        this.beanCtx.clearRect(0, 0, this.beanEl.width, this.beanEl.height);
+        this.beanCtx.drawImage(blink ? this.sprites.blink : this.sprites.bean, 0, 0);
+      }
+      const p = this.pose;
+      const idle = this.dive || this.anim ? 0 : Math.sin(this.t * 2) * 1.6 * this.scale;
+      const top = this.focus + this.lag + p.y + idle;
+      this.beanEl.style.transform = `translate3d(-50%, ${(top - this.beanCssH() / 2).toFixed(2)}px, 0) rotate(${p.rot.toFixed(1)}deg) scale(${p.sx.toFixed(3)}, ${p.sy.toFixed(3)})`;
+    },
+
+    draw(dt) {
+      const { ctx, IW, PPM } = this;
       if (!IW) return;
+      const IH = this.IH + 2;
       const t = this.t;
-      const beanY = this.beanScreenY();
-      const camY = this.depth * PPM - beanY;               // world px at top of screen
+      const beanYf = this.beanScreenY();
+      const camF = this.depth * PPM - beanYf;               // world px at top of screen
+      const camY = Math.floor(camF);
+      this.frac = camF - camY;
+      const beanY = beanYf + this.frac;
       const toY = (m) => Math.round(m * PPM - camY);
       const surfaceY = toY(0);
 
@@ -737,16 +874,15 @@
         }
       }
 
-      // --- the bean ---
-      const now = performance.now();
-      if (now > this.nextBlink) { this.blinkUntil = now + 140; this.nextBlink = now + 2500 + Math.random() * 3500; }
-      const sprite = now < this.blinkUntil ? this.sprites.blink : this.sprites.bean;
-      let bob = this.anim ? 0 : Math.round(Math.sin(t * 2) * 1.5);
-      let sx = 0;
-      if (this.shake > 0) { sx = Math.round((Math.random() - 0.5) * 3); this.shake -= dt_safe(); }
-      const bx = Math.round(IW / 2 - sprite.width / 2) + sx, by = beanY - Math.round(sprite.height / 2) + bob;
-      // a little pixel shadow/glow behind the bean in the deep
-      ctx.drawImage(sprite, bx, by);
+      // --- speed streaks while plunging ---
+      const flow = Math.abs(this.vel) * PPM * 1.35;
+      ctx.fillStyle = "rgba(220,242,255,0.28)";
+      for (let i = this.streaks.length - 1; i >= 0; i--) {
+        const s = this.streaks[i];
+        s.y -= (flow * (dt || 16)) / 1000;
+        if (s.y + s.len < 0 || flow < 5) { this.streaks.splice(i, 1); continue; }
+        ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, Math.round(s.len));
+      }
 
       // --- darkness with a headlamp around the bean ---
       const darkness = clamp((this.depth - 180) / 820, 0, 0.82);
@@ -767,9 +903,9 @@
         d.globalCompositeOperation = "source-over";
         ctx.drawImage(this.dark, 0, 0);
       }
+      this.cv.style.transform = `translate3d(0, ${(-this.frac * this.scale).toFixed(2)}px, 0)`;
     }
   };
-  function dt_safe() { return 16; }
 
   // ============================================================
   // UI
@@ -792,7 +928,7 @@
     const s = scene;
     if (!s.IW) return;
     const camY = s.depth * s.PPM - s.beanScreenY();
-    const pxPerInternal = el.stage.clientHeight / s.IH;
+    const pxPerInternal = s.scale;
     el.rulerTicks.forEach((tk) => {
       const y = (tk.m * s.PPM - camY) * pxPerInternal;
       tk.node.style.transform = `translateY(${y.toFixed(1)}px)`;
@@ -815,9 +951,29 @@
   function showScreen(html, cls) {
     el.panel.className = "bn-panel " + (cls || "");
     el.panel.innerHTML = html;
+    el.panel.scrollTop = 0;
     el.panel.classList.remove("bn-in");
     void el.panel.offsetWidth;
     el.panel.classList.add("bn-in");
+    updateFocus();
+  }
+  function hidePanel() {
+    el.panel.classList.remove("bn-in");
+    el.panel.classList.add("bn-out");
+    updateFocus(true);
+  }
+
+  // keep the bean centred in the open water between the HUD and the panel
+  function updateFocus(panelHidden) {
+    if (!el.stage || !scene.cssH) return;
+    const H = el.stage.clientHeight;
+    const top = el.hud.offsetTop + el.hud.offsetHeight + 6;
+    el.stage.style.setProperty("--hud-h", Math.round(top) + "px");
+    const bottom = panelHidden || el.panel.classList.contains("bn-out") ? H * 0.86 : el.panel.offsetTop - 6;
+    const half = scene.beanCssH() / 2 + 4;
+    let y = (top + bottom) / 2;
+    y = clamp(y, top + half, Math.max(top + half, H - half));
+    scene.focusTarget = y;
   }
 
   // ---------- intro ----------
@@ -964,16 +1120,75 @@
 
   function accept(answer, raw) {
     clearInterval(state.timer);
-    state.phase = "reveal";
+    state.phase = "diving";
     sfx.bubble();
     const g = state.game;
     const T = TIERS[answer.tier];
     g.results.push({ prompt: state.prompts[state.pi].id, input: raw, answer: answer.name, tier: answer.tier, pts: T.pts });
     g.current = null;
     save();
-    const startDepth = scene.depth;
     const total = gameDepth(g);
     const last = g.results.length >= state.prompts.length;
+
+    // 1) lock it in
+    const input = $("#bn-input");
+    if (input) { input.value = answer.name; input.disabled = true; }
+    const btn = el.panel.querySelector(".bn-btn-dive"); if (btn) btn.disabled = true;
+    feedback(`<span class="bn-locked">✓ Locked in: <b>${esc(answer.name)}</b></span>`, "good");
+
+    let revealed = false;
+    const reveal = () => {
+      if (revealed) return;
+      revealed = true;
+      el.stage.removeEventListener("click", skip);
+      el.banner.classList.add("bn-banner-out");
+      showReveal(answer, T, last);
+    };
+    const skip = (e) => { if (state.phase === "banner" && !e.target.closest(".bn-icons")) reveal(); };
+
+    // 2) panel slides away, bean dives, 3) tier appears when it lands
+    setTimeout(() => {
+      hidePanel();
+      el.stage.classList.add("bn-diving");
+      setTimeout(() => {
+        scene.diveSequence(total, () => {
+          el.stage.classList.remove("bn-diving");
+          state.phase = "banner";
+          showBanner(answer, T);
+          sfx.reveal(answer.tier);
+          celebrate(answer.tier);
+          el.stage.addEventListener("click", skip);
+          setTimeout(reveal, answer.tier === "O" ? 2600 : answer.tier === "D" ? 2100 : 1700);
+        });
+      }, 380);
+    }, 650);
+  }
+
+  function celebrate(tier) {
+    if (!window.beanosConfetti) return;
+    const r = el.banner.getBoundingClientRect();
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    if (tier === "O") { window.beanosConfetti.cannons(["#ffd23f", "#fff3a8", "#ffffff", "#ff9f43"]); window.beanosConfetti.burst(cx, cy, 80, ["#ffd23f", "#ffffff"]); }
+    else if (tier === "D") window.beanosConfetti.burst(cx, cy, 70, ["#ff5ea8", "#ffffff", "#b48cff"]);
+    else if (tier === "R") window.beanosConfetti.burst(cx, cy, 40, ["#b48cff", "#ffffff"]);
+  }
+
+  function showBanner(answer, T) {
+    el.banner.innerHTML = `
+      <div class="bn-banner-inner bn-r-${answer.tier}" style="--tc:${T.color}">
+        <span class="bn-banner-rays" aria-hidden="true"></span>
+        <span class="bn-banner-tier">${esc(T.name)}</span>
+        <span class="bn-banner-pts">+${T.pts} pts · +${T.pts * 10}m</span>
+      </div>`;
+    const y = Math.max(el.hud.offsetTop + el.hud.offsetHeight + 10, scene.focus - scene.beanCssH() / 2 - 14);
+    el.banner.style.top = y + "px";
+    el.banner.className = "bn-banner";
+    void el.banner.offsetWidth;
+    el.banner.classList.add("bn-banner-in");
+  }
+
+  function showReveal(answer, T, last) {
+    state.phase = "reveal";
     showScreen(`
       <div class="bn-reveal bn-r-${answer.tier}" style="--tc:${T.color}">
         <p class="bn-q-top"><span>Prompt ${state.pi + 1}/${state.prompts.length}</span><span>${esc(state.prompts[state.pi].q)}</span></p>
@@ -984,23 +1199,15 @@
           <span class="bn-tier-blurb">${esc(T.blurb)}</span>
           ${answer.note ? `<span class="bn-tier-note">${esc(answer.note)}</span>` : ""}
         </div>
-        <button class="bn-btn bn-btn-go" id="bn-next" type="button" disabled>${last ? "Surface for results" : "▼ Descend"}</button>
+        <button class="bn-btn bn-btn-go" id="bn-next" type="button">${last ? "Surface for results" : "▼ Descend"}</button>
       </div>`, "bn-panel-reveal");
-    setTimeout(() => {
-      sfx.reveal(answer.tier);
-      if (answer.tier === "O" && window.beanosConfetti) { window.beanosConfetti.cannons(["#ffd23f", "#fff3a8", "#ffffff", "#ff9f43"]); }
-      else if (answer.tier === "D" && window.beanosConfetti) {
-        const r = el.panel.getBoundingClientRect();
-        window.beanosConfetti.burst(r.left + r.width / 2, r.top + 40, 50, ["#ff5ea8", "#ffffff", "#b48cff"]);
-      }
-    }, 250);
-    setTimeout(() => {
-      const dur = scene.diveTo(total, () => {
-        const btn = $("#bn-next"); if (btn) { btn.disabled = false; btn.focus(); }
-      });
-      if (total > startDepth) sfx.descend(dur / 1000);
-    }, 650);
-    $("#bn-next").addEventListener("click", () => (last ? finish() : nextPrompt()));
+    const b = $("#bn-next");
+    b.addEventListener("click", () => {
+      el.banner.className = "bn-banner";
+      last ? finish() : nextPrompt();
+    });
+    setTimeout(() => { if (el.banner.classList.contains("bn-banner-out")) el.banner.className = "bn-banner"; }, 500);
+    b.focus({ preventScroll: true });
   }
 
   function timeUp() {
@@ -1206,18 +1413,27 @@
 
   function init() {
     load();
+    const nav = document.querySelector(".site-nav");
+    const setNav = () => { if (nav) document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px"); };
+    setNav();
+    window.addEventListener("resize", setNav);
     el.stage = $("#bn-stage");
     el.panel = $("#bn-panel");
     el.depthNum = $("#bn-depth-num");
     el.zone = $("#bn-zone");
     el.ruler = $("#bn-ruler");
     el.diveNo = $("#bn-dive-no");
+    el.hud = $("#bn-hud");
+    el.banner = $("#bn-banner");
     el.modal = $("#bn-modal");
     el.modalTitle = $("#bn-modal-title");
     el.modalBody = $("#bn-modal-body");
     buildRuler();
-    scene.init($("#bn-canvas"));
+    scene.init($("#bn-canvas"), $("#bn-bean"));
     scene.onDepth = setDepthUI;
+    const onResize = () => { scene.resize(); updateFocus(); };
+    window.addEventListener("resize", onResize);
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", () => setTimeout(updateFocus, 50));
 
     $("#bn-help").addEventListener("click", openHelp);
     $("#bn-stats").addEventListener("click", openStats);
@@ -1226,6 +1442,7 @@
     el.modal.addEventListener("click", (e) => { if (e.target === el.modal) closeModal(); });
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape" && el.modal.classList.contains("open")) closeModal();
+      if (e.key === "Enter" && state.phase === "banner") { e.preventDefault(); el.stage.click(); return; }
       if (e.key === "Enter" && state.phase === "reveal" && !el.modal.classList.contains("open")) {
         const b = $("#bn-next"); if (b && !b.disabled && document.activeElement !== b) { e.preventDefault(); b.click(); }
       }

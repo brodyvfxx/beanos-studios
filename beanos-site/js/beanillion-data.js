@@ -127,7 +127,7 @@
     ["Police Chief Dickens", "gab", "Noran Keefer", "A", 6, ["chief dickens", "dickens", "police chief"]],
     ["The Old Officer", "gab", "Brodizzle Mooligan", "D", 5, ["old officer", "old cop", "old police officer", "narcoleptic cop"]],
     ["The Younger Officer", "gab", "TeeJay Part", "A", 5, ["younger officer", "young cop", "young officer", "younger police officer"]],
-    ["Kitty Meow Meow", "gab", "Oliver the cat", "A", 6, ["kitty"], "C"],
+    ["Kitty Meow Meow", "gab", "Oliver the cat", "A", 6, ["kitty", "oliver", "oliver the cat"], "C"],
     ["Lil Pepperoni", "gab", "Caden Johncocks", "A", 6, ["pepperoni", "little pepperoni"], "C"],
     ["Tony", "gab", "Hoodsen Fountain", "U", 3, []],
     ["Josepie", "gab", "Tricky Leyasu", "U", 3, ["josepi"]],
