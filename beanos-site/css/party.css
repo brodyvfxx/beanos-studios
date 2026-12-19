@@ -109,12 +109,12 @@
 .party-balloon {
   position: fixed;
   bottom: -110px;
-  width: 46px; height: 58px;
+  width: 36px; height: 46px;
   border-radius: 50% 50% 48% 48% / 58% 58% 42% 42%;
   background: radial-gradient(circle at 32% 28%, rgba(255,255,255,0.55) 0 10%, transparent 11%), var(--c, var(--pink));
-  opacity: 0.88;
+  opacity: 0.7;
   cursor: pointer;
-  z-index: 90;
+  z-index: 60;
   animation: party-rise var(--dur, 18s) linear forwards;
   filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3));
 }
@@ -131,7 +131,7 @@
   content: "";
   position: absolute;
   left: 50%; top: 100%;
-  width: 2px; height: 44px;
+  width: 1px; height: 38px;
   margin-left: -1px;
   background: linear-gradient(to bottom, rgba(237,233,245,0.7), transparent);
 }
