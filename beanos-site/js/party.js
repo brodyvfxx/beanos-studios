@@ -141,12 +141,13 @@
   let popped = 0;
   function spawnBalloon() {
     if (reduceMotion || document.hidden || document.body.hasAttribute("data-no-balloons")) return;
-    if (document.querySelectorAll(".party-balloon").length >= 3) return;
+    if (document.querySelectorAll(".party-balloon").length >= 2) return;
+    if (window.matchMedia && window.matchMedia("(max-width: 700px)").matches) return;
     const b = document.createElement("div");
     const color = pick(["#ff4fd8", "#39ff8f", "#9b6dff", "#ffd23f", "#ff8a3d"]);
     b.className = "party-balloon";
     b.setAttribute("aria-hidden", "true");
-    b.style.left = rand(2, 94) + "vw";
+    b.style.left = (Math.random() < 0.5 ? rand(1, 7) : rand(91, 96)) + "vw"; // keep to the page edges, off the content
     b.style.setProperty("--c", color);
     b.style.setProperty("--dur", rand(14, 24).toFixed(1) + "s");
     b.addEventListener("animationend", () => b.remove());
@@ -170,8 +171,8 @@
       const el = e.target.closest("[data-confetti]");
       if (el) confetti.burst(e.clientX, e.clientY, 60);
     });
-    setTimeout(spawnBalloon, 4000);
-    setInterval(spawnBalloon, 9000);
+    setTimeout(spawnBalloon, 7000);
+    setInterval(spawnBalloon, 16000);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

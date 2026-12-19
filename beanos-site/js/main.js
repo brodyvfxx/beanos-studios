@@ -15,6 +15,86 @@ document.addEventListener("DOMContentLoaded", () => {
 function thumbUrl(videoId) {
   return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
 }
+
+/* ---------- Thumbnails ----------
+   YouTube's hqdefault image is 4:3 with black bars baked in. For normal 16:9
+   films we crop the bars (same as before). For vertical / odd-shaped videos
+   (e.g. DIXTER) the image has black bars on the SIDES; we crop to the real
+   picture and fill the rest of the 16:9 frame with a blurred copy of it. */
+const THUMB_KEY = "beanos-thumbcrop-v1";
+let THUMB_CACHE = {};
+try { THUMB_CACHE = JSON.parse(localStorage.getItem(THUMB_KEY) || "{}"); } catch (e) { THUMB_CACHE = {}; }
+const THUMB_PROBED = new Set();
+
+function thumbCropFor(film) {
+  if (film.thumbCrop) return film.thumbCrop;
+  return THUMB_CACHE[film.videoId] || null;
+}
+function applyThumbCrop(frame, crop) {
+  const x0 = crop ? crop[0] : 0;
+  const x1 = crop ? crop[1] : 1;
+  const cw = Math.max(0.2, x1 - x0);
+  const pillar = cw < 0.92;
+  const y0 = pillar ? 0 : 0.125;
+  const y1 = pillar ? 1 : 0.875;
+  const ch = y1 - y0;
+  frame.classList.toggle("is-pillar", pillar);
+  frame.style.setProperty("--cw", cw);
+  frame.style.setProperty("--ch", ch);
+  frame.style.setProperty("--x0", x0);
+  frame.style.setProperty("--y0", y0);
+  frame.style.setProperty("--ar", ((cw * 4) / (3 * ch)).toFixed(4));
+}
+function thumbHtml(film) {
+  const url = thumbUrl(film.videoId);
+  const crop = thumbCropFor(film);
+  const x0 = crop ? crop[0] : 0, x1 = crop ? crop[1] : 1;
+  const cw = Math.max(0.2, x1 - x0), pillar = cw < 0.92;
+  const y0 = pillar ? 0 : 0.125, ch = (pillar ? 1 : 0.875) - y0;
+  const vars = `--thumb:url('${url}');--cw:${cw};--ch:${ch};--x0:${x0};--y0:${y0};--ar:${((cw * 4) / (3 * ch)).toFixed(4)}`;
+  return `<span class="thumb-frame${pillar ? " is-pillar" : ""}" data-thumb-id="${film.videoId}" style="${vars}"><span class="thumb-bg"></span><span class="thumb-crop"><img src="${url}" alt="${escapeHtml(film.title)} thumbnail" loading="lazy" draggable="false"></span></span>`;
+}
+// Best effort: if the browser lets us read the thumbnail, look for black side bars.
+function probeThumb(film) {
+  const id = film.videoId;
+  if (film.thumbCrop || THUMB_CACHE[id] || THUMB_PROBED.has(id)) return;
+  THUMB_PROBED.add(id);
+  const im = new Image();
+  im.crossOrigin = "anonymous";
+  im.onload = () => {
+    try {
+      const W = 96, H = 72;
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(im, 0, 0, W, H);
+      const d = g.getImageData(0, 0, W, H).data;
+      const colMax = [];
+      for (let x = 0; x < W; x++) {
+        let m = 0;
+        for (let y = 4; y < H - 4; y++) {
+          const i = (y * W + x) * 4;
+          const l = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+          if (l > m) m = l;
+        }
+        colMax.push(m);
+      }
+      let L = 0; while (L < W && colMax[L] < 28) L++;
+      let R = 0; while (R < W && colMax[W - 1 - R] < 28) R++;
+      const bars = L >= 12 && R >= 12 && Math.abs(L - R) <= 6 && L + R < W * 0.8;
+      THUMB_CACHE[id] = bars ? [Math.round((L / W) * 1000) / 1000, Math.round(((W - R) / W) * 1000) / 1000] : [0, 1];
+      try { localStorage.setItem(THUMB_KEY, JSON.stringify(THUMB_CACHE)); } catch (e) { /* ignore */ }
+      if (bars) document.querySelectorAll(`.thumb-frame[data-thumb-id="${id}"]`).forEach((f) => applyThumbCrop(f, THUMB_CACHE[id]));
+    } catch (e) { /* canvas blocked: keep the default crop */ }
+  };
+  im.src = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+}
+function watchThumbs(root) {
+  (root || document).querySelectorAll(".thumb-frame").forEach((f) => {
+    const film = FILMS.find((x) => x.videoId === f.dataset.thumbId);
+    if (film) probeThumb(film);
+  });
+}
 function embedUrl(videoId) {
   return `https://www.youtube.com/embed/${videoId}?autoplay=1&rel=0`;
 }
@@ -138,7 +218,7 @@ function renderFilmGrid(container, films) {
     card.setAttribute("data-film-id", film.id);
     card.innerHTML = `
       <div class="tape-thumb">
-        <img src="${thumbUrl(film.videoId)}" alt="${escapeHtml(film.title)} thumbnail" loading="lazy">
+        ${thumbHtml(film)}
         <div class="play-badge"><div class="tri"></div></div>
         ${film.featured ? `<span class="featured-badge${film.badge ? " anniversary" : ""}">${film.badge ? escapeHtml(film.badge) : "★ Featured"}</span>` : ""}
       </div>
@@ -154,6 +234,7 @@ function renderFilmGrid(container, films) {
     loadRatingSummary(film.id, `[data-rating-summary="${film.id}"]`);
   });
 
+  watchThumbs(container);
   ensureYtStats().then((stats) => {
     films.forEach((film) => {
       const el = container.querySelector(`[data-yt-stats="${film.id}"]`);
@@ -208,10 +289,11 @@ function openFilmModal(film) {
   screen.style.display = "";
 
   screen.innerHTML = `
-    <img src="${thumbUrl(film.videoId)}" alt="${escapeHtml(film.title)} thumbnail">
+    ${thumbHtml(film)}
     <div class="play-badge"><div class="tri"></div></div>
   `;
-  screen.querySelector("img").addEventListener("click", () => playFilm(film.videoId, film.id));
+  watchThumbs(screen);
+  screen.querySelector(".thumb-frame").addEventListener("click", () => playFilm(film.videoId, film.id));
   screen.querySelector(".play-badge").addEventListener("click", () => playFilm(film.videoId, film.id));
 
   const castHtml = film.cast
@@ -718,3 +800,25 @@ function renderQuizResult() {
     card.addEventListener("click", closeQuiz, { once: true });
   });
 }
+
+
+/* ---------- Small polish: nav shadow + gentle scroll-in ---------- */
+(function () {
+  const nav = () => document.querySelector(".site-nav");
+  const onScroll = () => { const n = nav(); if (n) n.classList.toggle("scrolled", window.scrollY > 8); };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  document.addEventListener("DOMContentLoaded", () => {
+    onScroll();
+    if (document.body.classList.contains("bn-page")) return;
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const targets = document.querySelectorAll(".section-head, .film-grid, .cast-tier, .ann-feature, .bn-promo, .form-card, .aside-card, .quiz-cta, .split-2 > *");
+    if (!targets.length) return;
+    document.documentElement.classList.add("js-reveal");
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.05 });
+    targets.forEach((el) => { el.classList.add("reveal"); io.observe(el); });
+    // safety net: never leave anything hidden
+    setTimeout(() => targets.forEach((el) => el.classList.add("in")), 4000);
+  });
+})();

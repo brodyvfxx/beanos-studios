@@ -280,6 +280,7 @@ const FILMS = [
     id: "dixter",
     order: 18,
     featured: true,
+    thumbCrop: [0.25, 0.75], // vertical video: real picture is the middle half of the thumbnail
     title: "DIXTER",
     videoId: "Zc3B5VxNR-o",
     tags: ["crime", "thriller", "parody"],
