@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/party.css">
+<link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -57,9 +58,29 @@
 </section>
 
 <footer>
-  <div class="wrap">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span>BEANOS <em>STUDIOS</em></span></a>
+      <p>Short films, shot in a living room. New ones land on YouTube first.</p>
+    </div>
+    <nav class="footer-links" aria-label="Explore">
+      <span class="footer-title">Explore</span>
+      <a href="index.html">Home</a>
+      <a href="films.html">Films</a>
+      <a href="cast.html">Meet the Cast</a>
+      <a href="beanillion.html">Beanillion</a>
+    </nav>
+    <nav class="footer-links" aria-label="Community">
+      <span class="footer-title">Community</span>
+      <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a>
+      <a href="https://beanos-studios.fandom.com" target="_blank" rel="noopener">Beanos Wiki</a>
+      <a href="suggestions.html">Suggestions</a>
+      <a href="contact.html">Inquiries &amp; Issues</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
     <span>© <span id="year"></span> Beanos Studios</span>
-    <span>Every film lives on our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a></span>
+    <span>Made with props, bad wigs and worse decisions.</span>
   </div>
 </footer>
 
@@ -93,23 +114,42 @@ function creditsFor(name) {
   const members = CAST_INFO.filter((m) => m.tier === tier);
   members.forEach((m) => {
     const films = creditsFor(m.name);
+    const initials = m.name.split(" ").map((w) => w[0]).slice(0, 2).join("");
     const card = document.createElement("div");
     card.className = "cast-card";
     card.innerHTML = `
-      <h3>${m.name}</h3>
-      <span class="role">${m.role}</span>
+      <div class="cast-top">
+        <span class="cast-avatar" aria-hidden="true">${initials}</span>
+        <div>
+          <h3>${m.name}</h3>
+          <span class="role">${m.role}</span>
+        </div>
+      </div>
       <p class="bio">${m.bio}</p>
-      <p class="credits"><b>Appears in:</b> ${films.length} film${films.length === 1 ? "" : "s"}</p>
-      <div class="crt-cast" style="margin-top:8px;"></div>
+      <p class="credits"><b>Appears in</b> ${films.length} film${films.length === 1 ? "" : "s"}</p>
+      <div class="crt-cast cast-films"></div>
     `;
-    const tagRow = card.querySelector(".crt-cast");
-    films.forEach((f) => {
-      const s = document.createElement("span");
-      s.style.cursor = "pointer";
+    const tagRow = card.querySelector(".cast-films");
+    const LIMIT = 6;
+    films.forEach((f, i) => {
+      const s = document.createElement("button");
+      s.type = "button";
+      s.className = "film-chip" + (i >= LIMIT ? " extra" : "");
       s.textContent = f.title;
       s.addEventListener("click", () => openFilmModal(f));
       tagRow.appendChild(s);
     });
+    if (films.length > LIMIT) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "film-chip more";
+      more.textContent = `+${films.length - LIMIT} more`;
+      more.addEventListener("click", () => {
+        const open = tagRow.classList.toggle("open");
+        more.textContent = open ? "Show less" : `+${films.length - LIMIT} more`;
+      });
+      tagRow.appendChild(more);
+    }
     container.appendChild(card);
   });
 });

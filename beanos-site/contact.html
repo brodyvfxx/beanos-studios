@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/party.css">
+<link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -38,6 +39,7 @@
     <h1 style="margin:8px 0 6px;">Inquiries &amp; Issues</h1>
     <p style="color:var(--text-dim); max-width:60ch; margin-bottom:34px;">Business inquiries, collaboration requests, or something on the site not working right — this goes straight to us.</p>
 
+    <div class="page-split">
     <div class="form-card">
       <div class="form-success" id="success-box">Sent! We'll get back to you soon.</div>
       <form id="contact-form">
@@ -63,19 +65,50 @@
           <textarea id="c-message" name="message" rows="5" required></textarea>
         </div>
         <input type="hidden" name="subject" value="New Inquiry — Beanos Studios">
-        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+        <input type="hidden" name="access_key" value="1bd51975-8a89-42ba-a700-bf1163e7ba7b">
         <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off">
         <button type="submit" class="btn btn-primary">Send message</button>
       </form>
       <p class="form-note">Goes directly to our business email — no account or sign-up needed on your end.</p>
     </div>
+      <aside class="aside-card">
+        <img src="assets/logo.png" alt="" class="aside-logo">
+        <h3>Something broken?</h3>
+        <ul>
+          <li>Tell us which page you were on.</li>
+          <li>Say what device and browser you're using.</li>
+          <li>Describe what you expected vs. what happened.</li>
+        </ul>
+        <p>Looking for the films? They live on our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a>.</p>
+      </aside>
+    </div>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span>BEANOS <em>STUDIOS</em></span></a>
+      <p>Short films, shot in a living room. New ones land on YouTube first.</p>
+    </div>
+    <nav class="footer-links" aria-label="Explore">
+      <span class="footer-title">Explore</span>
+      <a href="index.html">Home</a>
+      <a href="films.html">Films</a>
+      <a href="cast.html">Meet the Cast</a>
+      <a href="beanillion.html">Beanillion</a>
+    </nav>
+    <nav class="footer-links" aria-label="Community">
+      <span class="footer-title">Community</span>
+      <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a>
+      <a href="https://beanos-studios.fandom.com" target="_blank" rel="noopener">Beanos Wiki</a>
+      <a href="suggestions.html">Suggestions</a>
+      <a href="contact.html">Inquiries &amp; Issues</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
     <span>© <span id="year"></span> Beanos Studios</span>
-    <span>Every film lives on our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a></span>
+    <span>Made with props, bad wigs and worse decisions.</span>
   </div>
 </footer>
 

@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/party.css">
+<link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -35,16 +36,22 @@
 <section class="hero-banner" id="hero-banner" style="display:none;">
   <div class="hero-banner-bg" id="hero-banner-bg"></div>
   <div class="hero-banner-fade"></div>
-  <div class="wrap hero-banner-content">
-    <p class="eyebrow" id="hb-eyebrow">Featured</p>
-    <h2 id="hb-title"></h2>
-    <p class="tape-tags" id="hb-tags"></p>
-    <p class="hero-banner-desc" id="hb-desc"></p>
-    <div class="hero-ctas">
-      <button class="btn btn-primary" id="hb-play">▶ Play</button>
-      <button class="btn btn-outline" id="hb-info">More Info</button>
+  <div class="wrap hero-banner-inner">
+    <div class="hero-banner-content">
+      <p class="eyebrow" id="hb-eyebrow">Featured</p>
+      <h2 id="hb-title"></h2>
+      <p class="tape-tags" id="hb-tags"></p>
+      <p class="hero-banner-desc" id="hb-desc"></p>
+      <div class="hero-ctas">
+        <button class="btn btn-primary" id="hb-play">▶ Play</button>
+        <button class="btn btn-outline" id="hb-info">More Info</button>
+      </div>
+      <div class="hero-banner-dots" id="hb-dots"></div>
     </div>
-    <div class="hero-banner-dots" id="hb-dots"></div>
+    <button type="button" class="hero-banner-art" id="hb-art" aria-label="Play this film">
+      <span id="hb-thumb"></span>
+      <span class="play-badge"><span class="tri"></span></span>
+    </button>
   </div>
 </section>
 
@@ -89,9 +96,29 @@
 </section>
 
 <footer>
-  <div class="wrap">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span>BEANOS <em>STUDIOS</em></span></a>
+      <p>Short films, shot in a living room. New ones land on YouTube first.</p>
+    </div>
+    <nav class="footer-links" aria-label="Explore">
+      <span class="footer-title">Explore</span>
+      <a href="index.html">Home</a>
+      <a href="films.html">Films</a>
+      <a href="cast.html">Meet the Cast</a>
+      <a href="beanillion.html">Beanillion</a>
+    </nav>
+    <nav class="footer-links" aria-label="Community">
+      <span class="footer-title">Community</span>
+      <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a>
+      <a href="https://beanos-studios.fandom.com" target="_blank" rel="noopener">Beanos Wiki</a>
+      <a href="suggestions.html">Suggestions</a>
+      <a href="contact.html">Inquiries &amp; Issues</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
     <span>© <span id="year"></span> Beanos Studios</span>
-    <span>Every film lives on our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a></span>
+    <span>Made with props, bad wigs and worse decisions.</span>
   </div>
 </footer>
 
@@ -126,23 +153,26 @@
   let bannerIndex = 0;
   let bannerTimer = null;
 
-  function showBannerFilm(i) {
+  function showBannerFilm(i, instant) {
     bannerIndex = i;
     const film = bannerFilms[i];
     const bg = document.getElementById("hero-banner-bg");
-    const hi = `https://img.youtube.com/vi/${film.videoId}/maxresdefault.jpg`;
-    const lo = `https://img.youtube.com/vi/${film.videoId}/hqdefault.jpg`;
-    const probe = new Image();
-    probe.onload = () => { bg.style.backgroundImage = `url('${probe.width > 300 ? hi : lo}')`; };
-    probe.onerror = () => { bg.style.backgroundImage = `url('${lo}')`; };
-    probe.src = hi;
-
-    document.getElementById("hb-eyebrow").textContent = film.badge || (film.featured ? "Featured" : "Trending now");
-    document.getElementById("hb-title").textContent = film.title;
-    document.getElementById("hb-tags").textContent = tagLabel(film.tags);
-    document.getElementById("hb-desc").textContent = film.description;
+    const art = document.getElementById("hb-art");
+    const swap = () => {
+      bg.style.backgroundImage = `url('${thumbUrl(film.videoId)}')`;
+      document.getElementById("hb-thumb").innerHTML = thumbHtml(film);
+      watchThumbs(art);
+      document.getElementById("hb-eyebrow").textContent = film.badge || (film.featured ? "★ Featured" : "Trending now");
+      document.getElementById("hb-title").textContent = film.title;
+      document.getElementById("hb-tags").textContent = tagLabel(film.tags);
+      document.getElementById("hb-desc").textContent = film.description;
+      document.getElementById("hero-banner").classList.remove("is-swapping");
+    };
+    if (instant) swap();
+    else { document.getElementById("hero-banner").classList.add("is-swapping"); setTimeout(swap, 220); }
     document.getElementById("hb-play").onclick = () => { openFilmModal(film); playFilm(film.videoId, film.id); };
     document.getElementById("hb-info").onclick = () => openFilmModal(film);
+    art.onclick = () => { openFilmModal(film); playFilm(film.videoId, film.id); };
 
     document.querySelectorAll(".hb-dot").forEach((d, idx) => d.classList.toggle("active", idx === i));
   }
@@ -164,7 +194,7 @@
     document.querySelectorAll(".hb-dot").forEach((btn) => {
       btn.addEventListener("click", () => { showBannerFilm(Number(btn.dataset.dot)); restartBannerTimer(); });
     });
-    showBannerFilm(0);
+    showBannerFilm(0, true);
     restartBannerTimer();
   }
   initHeroBanner();

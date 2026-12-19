@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/party.css">
+<link rel="stylesheet" href="css/polish.css">
 </head>
 <body>
 
@@ -38,6 +39,7 @@
     <h1 style="margin:8px 0 6px;">Suggestions</h1>
     <p style="color:var(--text-dim); max-width:60ch; margin-bottom:34px;">Want to see a specific parody? Have an idea for an original short? Tell us here — we actually read these.</p>
 
+    <div class="page-split">
     <div class="form-card">
       <div class="form-success" id="success-box">Sent! Thanks for the idea — we'll take a look.</div>
       <form id="suggestion-form">
@@ -58,19 +60,50 @@
           <textarea id="s-message" name="message" rows="5" required placeholder="Lay it on us..."></textarea>
         </div>
         <input type="hidden" name="subject" value="New Suggestion — Beanos Studios">
-        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY">
+        <input type="hidden" name="access_key" value="1bd51975-8a89-42ba-a700-bf1163e7ba7b">
         <input type="checkbox" name="botcheck" class="hp-field" tabindex="-1" autocomplete="off">
         <button type="submit" class="btn btn-primary">Send suggestion</button>
       </form>
       <p class="form-note">This goes straight to our inbox — no account or sign-up needed on your end.</p>
     </div>
+      <aside class="aside-card">
+        <img src="assets/logo.png" alt="" class="aside-logo">
+        <h3>What makes a good one?</h3>
+        <ul>
+          <li><b>Parodies:</b> name the movie and who you'd cast as who.</li>
+          <li><b>Originals:</b> one sentence is enough. Weird is welcome.</li>
+          <li><b>Feedback:</b> tell us which film, and what worked or didn't.</li>
+        </ul>
+        <p>Every idea gets read. Some of them turn into films.</p>
+      </aside>
+    </div>
   </div>
 </section>
 
 <footer>
-  <div class="wrap">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html"><img src="assets/logo.png" alt=""><span>BEANOS <em>STUDIOS</em></span></a>
+      <p>Short films, shot in a living room. New ones land on YouTube first.</p>
+    </div>
+    <nav class="footer-links" aria-label="Explore">
+      <span class="footer-title">Explore</span>
+      <a href="index.html">Home</a>
+      <a href="films.html">Films</a>
+      <a href="cast.html">Meet the Cast</a>
+      <a href="beanillion.html">Beanillion</a>
+    </nav>
+    <nav class="footer-links" aria-label="Community">
+      <span class="footer-title">Community</span>
+      <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a>
+      <a href="https://beanos-studios.fandom.com" target="_blank" rel="noopener">Beanos Wiki</a>
+      <a href="suggestions.html">Suggestions</a>
+      <a href="contact.html">Inquiries &amp; Issues</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
     <span>© <span id="year"></span> Beanos Studios</span>
-    <span>Every film lives on our <a href="https://www.youtube.com/@Noly_24" target="_blank" rel="noopener">YouTube channel</a></span>
+    <span>Made with props, bad wigs and worse decisions.</span>
   </div>
 </footer>
 
